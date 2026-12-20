@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}{{ customer.name }} - SmartKhata{% endblock %}
+
+{% block content %}
+  <!-- Top Action Strip -->
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+    <a href="{{ url_for('main.customers') }}" class="sk-btn sk-btn-outline sk-btn-sm">
+      ← {{ t('all_customers') }}
+    </a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a
+        href="{{ url_for('main.customer_statement', customer_id=customer.id) }}"
+        class="sk-btn sk-btn-outline sk-btn-sm"
+      >
+        {{ t('printable_statement') }}
+      </a>
+      <a
+        href="{{ url_for('main.edit_customer', customer_id=customer.id) }}"
+        class="sk-btn sk-btn-outline sk-btn-sm"
+      >
+        {{ t('edit') }}
+      </a>
+      <form
+        method="post"
+        action="{{ url_for('main.delete_customer', customer_id=customer.id) }}"
+        data-confirm-form
+        data-confirm-text="{{ t('confirm_delete_body') }}"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="sk-btn sk-btn-danger sk-btn-sm">{{ t('delete') }}</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Balance Summary Bento Card -->
+  <section class="bento-card bento-pad">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:18px;">
+      <div style="display:flex;align-items:flex-start;gap:14px;min-width:0;flex:1 1 280px;">
+        <span class="sk-avatar sk-avatar-lg" aria-hidden="true">{{ customer.name[:1]|upper }}</span>
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h1 class="font-display" style="font-size:var(--step-3);">
+              {{ customer.name }}
+            </h1>
+            {% if customer.consent_messaging %}
+              <span class="badge text-bg-success">{{ t('consent_given') }}</span>
+            {% else %}
+              <span class="badge text-bg-secondary">{{ t('no_consent') }}</span>
+            {% endif %}
+            {% if overdue %}
+              <span class="badge text-bg-danger">{{ t('status_overdue') }}</span>
+            {% endif %}
+          </div>
+          <p style="margin:0 0 4px;font-size:14px;color:var(--ink-soft);">
+            <strong>{{ t('phone_label') }}:</strong>
+            <span class="tabular-nums">{{ customer.phone or "-" }}</span>
+          </p>
+          {% if customer.notes %}
+            <p style="margin:0;font-size:14px;color:var(--mute);">
+              <strong>{{ t('notes_label') }}:</strong> {{ customer.notes }}
+            </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="sk-detail-balance">
+        <div class="font-mono-label" style="color:var(--mute);margin-bottom:4px;">{{ t('net_balance') }}</div>
+        <div id="balance" class="fs-4 fw-bold font-display tabular-nums sk-nowrap">
+          Rs. {{ balance }}
+        </div>
+        {% if advance > 0 %}
+          <div style="color:var(--ok);font-size:13px;font-weight:700;margin-top:4px;" class="tabular-nums sk-nowrap">
+            {{ t('status_advance') }}: Rs. {{ advance }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4fr / 8fr Split: Entry, Reminder & Risk on Left · Ledger Table on Right -->
+  <div class="sk-grid sk-grid-detail">
+    <div style="display:flex;flex-direction:column;gap:24px;">
+      <!-- Risk Assessment Card -->
+      <div class="bento-card bento-pad">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <h2 class="font-display" style="font-size:var(--step-2);">{{ t('late_payment_risk') }}</h2>
+          {% if risk.level == "low" %}
+            <span class="badge text-bg-success">{{ t('risk_low') }}</span>
+          {% elif risk.level == "medium" %}
+            <span class="badge text-bg-warning">{{ t('risk_medium') }}</span>
+          {% elif risk.level == "high" %}
+            <span class="badge text-bg-danger">{{ t('risk_high') }}</span>
+          {% else %}
+            <span class="badge text-bg-secondary">{{ t('risk_unknown') }}</span>
+          {% endif %}
+        </div>
+        {% if risk.probability is not none %}
+          {% set pct = (risk.probability * 100)|round|int %}
+          <p style="margin:0 0 8px;font-size:13px;color:var(--ink-soft);">
+            {{ t('estimated_late_prob') }}: <strong class="tabular-nums">{{ pct }}%</strong>
+          </p>
+          <div class="hatched-track" style="margin-bottom:12px;">
+            <div class="hatched-fill" style="width:{{ pct }}%;"></div>
+          </div>
+        {% endif %}
+        <ul style="margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--ink-soft);">
+          {% for reason in risk.reasons %}
+            <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+        <p style="margin:0;font-size:12px;color:var(--mute);">
+          {{ t('risk_advisory') }}
+        </p>
+      </div>
+
+      <!-- Quick Add Entry Card -->
+      <div id="add-entry-card" class="bento-card bento-pad">
+        <h2 class="font-display" style="font-size:var(--step-2);margin-bottom:16px;">
+          {{ t('add_entry') }}
+        </h2>
+        <form
+          method="post"
+          action="{{ url_for('main.add_entry', customer_id=customer.id) }}"
+          style="display:flex;flex-direction:column;gap:14px;"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div>
+            <label for="entry_type" class="sk-label">{{ t('entry_type') }}</label>
+            <select class="sk-select" id="entry_type" name="entry_type">
+              <option value="credit">{{ t('credit') }}</option>
+              <option value="payment">{{ t('payment') }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="amount" class="sk-label">{{ t('amount_rs') }}</label>
+            <input
+              type="text"
+              inputmode="decimal"
+              class="sk-input"
+              id="amount"
+              name="amount"
+              placeholder="0.00"
+              required
+            >
+          </div>
+          <div>
+            <label for="entry_date" class="sk-label">{{ t('date_label') }}</label>
+            <input
+              type="date"
+              class="sk-input"
+              id="entry_date"
+              name="entry_date"
+              value="{{ today }}"
+            >
+          </div>
+          <div>
+            <label for="mode" class="sk-label">{{ t('mode_optional') }}</label>
+            <select class="sk-select" id="mode" name="mode">
+              <option value="">--</option>
+              <option value="cash">{{ t('mode_cash') }}</option>
+              <option value="upi">{{ t('mode_upi') }}</option>
+              <option value="other">{{ t('mode_other') }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="note" class="sk-label">{{ t('note_optional') }}</label>
+            <input type="text" class="sk-input" id="note" name="note" maxlength="200">
+          </div>
+          <button type="submit" class="sk-btn sk-btn-primary" style="width:100%;">
+            {{ t('save_entry') }}
+          </button>
+        </form>
+      </div>
+
+      <!-- WhatsApp Reminder Panel -->
+      <div class="bento-card bento-pad">
+        <h2 class="font-display" style="font-size:var(--step-2);margin-bottom:16px;">
+          {{ t('whatsapp_reminder') }}
+        </h2>
+        {% set can_remind = customer.consent_messaging and customer.phone and balance > 0 %}
+        <form
+          method="post"
+          action="{{ url_for('main.remind', customer_id=customer.id) }}"
+          style="display:flex;flex-direction:column;gap:14px;"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="sk-two-col">
+            <div>
+              <label for="remind_language" class="sk-label">{{ t('language_label') }}</label>
+              <select class="sk-select" id="remind_language" name="language">
+                <option value="en" {% if current_user.language == "en" %}selected{% endif %}>
+                  {{ t('lang_english') }}
+                </option>
+                <option value="ta" {% if current_user.language == "ta" %}selected{% endif %}>
+                  {{ t('lang_tamil') }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label for="remind_tone" class="sk-label">{{ t('tone_label') }}</label>
+              <select class="sk-select" id="remind_tone" name="tone">
+                <option value="polite" {% if current_user.tone == "polite" %}selected{% endif %}>
+                  {{ t('tone_polite') }}
+                </option>
+                <option value="firm" {% if current_user.tone == "firm" %}selected{% endif %}>
+                  {{ t('tone_firm') }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="sk-btn sk-btn-success"
+            style="width:100%;"
+            {% if not can_remind %}disabled{% endif %}
+          >
+            {{ t('send_reminder') }}
+          </button>
+        </form>
+        {% if not can_remind %}
+          <p style="margin:10px 0 0;font-size:12px;color:var(--mute);">
+            {% if not customer.consent_messaging %}
+              {{ t('need_consent_msg') }}
+            {% elif not customer.phone %}
+              {{ t('need_phone_msg') }}
+            {% else %}
+              {{ t('need_balance_msg') }}
+            {% endif %}
+          </p>
+        {% endif %}
+        {% if last_reminder %}
+          <p style="margin:10px 0 0;font-size:12px;color:var(--mute);" class="tabular-nums">
+            {{ t('last_sent') }}: {{ last_reminder.sent_at.strftime('%Y-%m-%d') }}
+            ({{ last_reminder.language }} / {{ last_reminder.tone }})
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Ledger Entries Table Card (8fr width so dates & rupee columns never wrap) -->
+    <div class="bento-card bento-pad">
+      <h2 class="font-display" style="font-size:var(--step-2);margin-bottom:16px;">
+        {{ t('ledger_entries') }}
+      </h2>
+      {% if rows %}
+        <div class="sk-table-wrap">
+          <table class="sk-table">
+            <thead>
+              <tr>
+                <th>{{ t('date_label') }}</th>
+                <th>{{ t('entry_type') }}</th>
+                <th>{{ t('amount_rs') }}</th>
+                <th>{{ t('mode_optional') }}</th>
+                <th>{{ t('note_optional') }}</th>
+                <th style="text-align:right;">{{ t('running_balance') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td class="tabular-nums sk-nowrap">{{ row.entry.entry_date }}</td>
+                  <td>
+                    {% if row.entry.entry_type == "credit" %}
+                      <span class="badge text-bg-warning">{{ t('credit') }}</span>
+                    {% else %}
+                      <span class="badge text-bg-success">{{ t('payment') }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="tabular-nums sk-nowrap">Rs. {{ row.entry.amount }}</td>
+                  <td class="sk-nowrap">{{ row.entry.mode or "-" }}</td>
+                  <td>{{ row.entry.note or "-" }}</td>
+                  <td style="text-align:right;font-weight:700;" class="tabular-nums sk-nowrap">
+                    Rs. {{ row.running_balance }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if total_pages > 1 %}
+          <nav aria-label="Ledger pagination">
+            <ul class="sk-pagination">
+              <li>
+                {% if page > 1 %}
+                  <a
+                    class="sk-btn sk-btn-outline sk-btn-sm"
+                    href="{{ url_for('main.customer_detail', customer_id=customer.id, page=page - 1) }}"
+                  >
+                    {{ t('previous') }}
+                  </a>
+                {% else %}
+                  <span class="sk-btn sk-btn-outline sk-btn-sm" style="opacity:0.45;">{{ t('previous') }}</span>
+                {% endif %}
+              </li>
+              <li>
+                <span class="sk-btn sk-btn-sm" style="color:var(--mute);">
+                  {{ t('page_of') }} {{ page }} {{ t('of_label') }} {{ total_pages }}
+                </span>
+              </li>
+              <li>
+                {% if page < total_pages %}
+                  <a
+                    class="sk-btn sk-btn-outline sk-btn-sm"
+                    href="{{ url_for('main.customer_detail', customer_id=customer.id, page=page + 1) }}"
+                  >
+                    {{ t('next') }}
+                  </a>
+                {% else %}
+                  <span class="sk-btn sk-btn-outline sk-btn-sm" style="opacity:0.45;">{{ t('next') }}</span>
+                {% endif %}
+              </li>
+            </ul>
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="sk-empty">{{ t('no_entries_yet') }}</div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

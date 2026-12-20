@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('customers') }} - SmartKhata{% endblock %}
+
+{% block content %}
+  <div class="sk-grid sk-grid-detail">
+    <!-- Add Customer Card -->
+    <div id="add-customer-form" class="bento-card bento-pad">
+      <div class="font-mono-label" style="color:var(--accent-display);margin-bottom:4px;">
+        {{ t('customers') }}
+      </div>
+      <h1 class="font-display" style="font-size:var(--step-2);margin-bottom:18px;">
+        {{ t('add_customer') }}
+      </h1>
+      <form method="post" action="{{ url_for('main.customers') }}" style="display:flex;flex-direction:column;gap:14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+          <label for="name" class="sk-label">{{ t('customer_name') }}</label>
+          <input
+            type="text"
+            class="sk-input"
+            id="name"
+            name="name"
+            maxlength="120"
+            required
+          >
+        </div>
+        <div>
+          <label for="phone" class="sk-label">{{ t('mobile_optional') }}</label>
+          <input
+            type="tel"
+            inputmode="numeric"
+            class="sk-input"
+            id="phone"
+            name="phone"
+            placeholder="9876543210"
+          >
+        </div>
+        <div>
+          <label for="notes" class="sk-label">{{ t('notes_optional') }}</label>
+          <textarea class="sk-textarea" id="notes" name="notes" rows="2"></textarea>
+        </div>
+        <label class="sk-check" for="consent">
+          <input type="checkbox" id="consent" name="consent" value="1">
+          <span>{{ t('consent_checkbox') }}</span>
+        </label>
+        <button type="submit" class="sk-btn sk-btn-primary" style="width:100%;">
+          {{ t('save_customer') }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Customer Directory Card -->
+    <div id="customer-directory" class="bento-card bento-pad">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <h2 class="font-display" style="font-size:var(--step-2);">{{ t('customers') }}</h2>
+          <span
+            class="font-mono-label tabular-nums"
+            style="color:var(--mute);"
+            data-customer-count
+          >{{ customers|length }}</span>
+        </div>
+
+        <form method="get" action="{{ url_for('main.customers') }}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input
+            type="search"
+            class="sk-input"
+            style="min-height:40px;padding:8px 14px;font-size:13px;width:min(220px, 100%);border-radius:var(--r-pill);"
+            name="q"
+            value="{{ q }}"
+            placeholder="{{ t('search_by_name') }}"
+            aria-label="{{ t('search_by_name') }}"
+          >
+          <button type="submit" class="sk-btn sk-btn-outline sk-btn-sm">{{ t('search') }}</button>
+        </form>
+      </div>
+
+      {% if customers %}
+        <div style="margin-bottom:16px;">
+          <div class="sk-sliding-tabs" data-sliding-tabs data-customer-filter-bar role="group" aria-label="{{ t('status_label') }}">
+            <span class="sk-sliding-indicator" aria-hidden="true"></span>
+            <button type="button" class="sk-pill-btn is-active" data-customer-filter="all" aria-pressed="true">
+              {{ t('filter_all') }}
+            </button>
+            <button type="button" class="sk-pill-btn" data-customer-filter="overdue" aria-pressed="false">
+              {{ t('filter_overdue') }}
+            </button>
+            <button type="button" class="sk-pill-btn" data-customer-filter="advance" aria-pressed="false">
+              {{ t('filter_advance') }}
+            </button>
+          </div>
+        </div>
+
+        <div class="sk-table-wrap">
+          <table class="sk-table sk-cust-table" data-customer-table>
+            <thead>
+              <tr>
+                <th>{{ t('customer_name') }}</th>
+                <th style="text-align:right;">{{ t('balance_label') }}</th>
+                <th>{{ t('risk_label') }}</th>
+                <th>{{ t('reminders_label') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for customer in customers %}
+                {% set info = summaries.get(customer.id, {}) if summaries is defined else {} %}
+                {% set bal = info.get('balance', '0.00') %}
+                {% set bal_num = info.get('balance', 0) %}
+                {% set adv = info.get('advance', 0) %}
+                {% set is_overdue = info.get('overdue', False) %}
+                {% set risk = info.get('risk', {'level': 'unknown'}) %}
+                <tr
+                  data-overdue="{{ '1' if is_overdue else '0' }}"
+                  data-advance="{{ '1' if adv > 0 else '0' }}"
+                >
+                  <td class="sk-cust-cell-name">
+                    <a
+                      href="{{ url_for('main.customer_detail', customer_id=customer.id) }}"
+                      style="display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);"
+                    >
+                      <span class="sk-avatar" aria-hidden="true">{{ customer.name[:1]|upper }}</span>
+                      <span style="min-width:0;">
+                        <span style="display:block;font-weight:700;color:var(--ink);">{{ customer.name }}</span>
+                        <span style="display:block;font-size:12px;color:var(--mute);" class="tabular-nums">
+                          {{ customer.phone or "-" }}
+                        </span>
+                      </span>
+                    </a>
+                  </td>
+
+                  <td class="sk-cust-cell-bal tabular-nums sk-nowrap" style="text-align:right;">
+                    <div style="font-weight:700;">Rs. {{ bal }}</div>
+                    <div style="font-size:12px;font-weight:600;color:{% if is_overdue %}var(--hot){% elif adv > 0 %}var(--ok){% else %}var(--mute){% endif %};">
+                      {% if is_overdue %}
+                        {{ t('status_overdue') }}
+                      {% elif adv > 0 %}
+                        {{ t('status_advance') }}
+                      {% elif bal_num > 0 %}
+                        {{ t('status_due') }}
+                      {% else %}
+                        {{ t('status_settled') }}
+                      {% endif %}
+                    </div>
+                  </td>
+
+                  <td class="sk-cust-cell-meta">
+                    {% if risk.level == "low" %}
+                      <span class="badge text-bg-success">{{ t('risk_low') }}</span>
+                    {% elif risk.level == "medium" %}
+                      <span class="badge text-bg-warning">{{ t('risk_medium') }}</span>
+                    {% elif risk.level == "high" %}
+                      <span class="badge text-bg-danger">{{ t('risk_high') }}</span>
+                    {% else %}
+                      <span class="badge text-bg-secondary">{{ t('risk_unknown') }}</span>
+                    {% endif %}
+                  </td>
+
+                  <td class="sk-cust-cell-meta">
+                    {% if customer.consent_messaging %}
+                      <span class="badge text-bg-success">{{ t('consent_given') }}</span>
+                    {% else %}
+                      <span class="badge text-bg-secondary">{{ t('no_consent') }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sk-empty" data-filter-empty style="display:none;">
+          {{ t('no_filtered_matches') }}
+        </div>
+      {% else %}
+        <div class="sk-empty">
+          {% if q %}
+            {{ t('no_search_matches') }}
+          {% else %}
+            {{ t('no_customers_yet') }}
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

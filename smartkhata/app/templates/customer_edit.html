@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('edit') }} {{ customer.name }} - SmartKhata{% endblock %}
+
+{% block content %}
+  <div class="bento-card bento-pad" style="max-width:620px;width:100%;margin:0 auto;">
+    <div class="font-mono-label" style="color:var(--accent-display);margin-bottom:6px;">
+      {{ customer.name }}
+    </div>
+    <h1 class="font-display" style="font-size:var(--step-3);margin-bottom:20px;">
+      {{ t('edit_customer') }}
+    </h1>
+    <form
+      method="post"
+      action="{{ url_for('main.edit_customer', customer_id=customer.id) }}"
+      style="display:flex;flex-direction:column;gap:14px;"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label for="name" class="sk-label">{{ t('customer_name') }}</label>
+        <input
+          type="text"
+          class="sk-input"
+          id="name"
+          name="name"
+          maxlength="120"
+          value="{{ customer.name }}"
+          required
+        >
+      </div>
+      <div>
+        <label for="phone" class="sk-label">{{ t('mobile_optional') }}</label>
+        <input
+          type="tel"
+          inputmode="numeric"
+          class="sk-input"
+          id="phone"
+          name="phone"
+          value="{{ customer.phone or '' }}"
+        >
+      </div>
+      <div>
+        <label for="notes" class="sk-label">{{ t('notes_optional') }}</label>
+        <textarea class="sk-textarea" id="notes" name="notes" rows="3">{{ customer.notes or '' }}</textarea>
+      </div>
+      <label class="sk-check" for="consent">
+        <input
+          type="checkbox"
+          id="consent"
+          name="consent"
+          value="1"
+          {% if customer.consent_messaging %}checked{% endif %}
+        >
+        <span>{{ t('consent_checkbox') }}</span>
+      </label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:8px;">
+        <button type="submit" class="sk-btn sk-btn-primary">
+          {{ t('save_changes') }}
+        </button>
+        <a
+          href="{{ url_for('main.customer_detail', customer_id=customer.id) }}"
+          class="sk-btn sk-btn-outline"
+        >
+          {{ t('cancel') }}
+        </a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

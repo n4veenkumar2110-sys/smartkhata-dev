@@ -1,0 +1,6 @@
+{
+  "name": "SmartKhata — Interactive UI Preview",
+  "description": "Interactive preview of the redesigned SmartKhata shop udhaar ledger built with the ATELIER Studio Design System.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="{{ ui_lang }}" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SmartKhata{% endblock %}</title>
+    <script>
+      (function () {
+        var r = document.documentElement;
+        try {
+          var m = localStorage.getItem("sk-theme-mode");
+          var p = localStorage.getItem("sk-theme-preset");
+          if (m === "dark") { r.dataset.theme = "dark"; r.classList.add("dark"); }
+          if (p && p !== "atelier-indigo") { r.dataset.preset = p; }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/atelier.css') }}">
+  </head>
+  <body class="atelier-grid-bg">
+    <a href="#main-content" class="skip-link">{{ t('skip_to_content') }}</a>
+    <div class="atelier-ambient-backdrop" aria-hidden="true"></div>
+    <div id="sk-toast-viewport" class="sk-toast-viewport" role="status" aria-live="polite"></div>
+
+    {% if current_user.is_authenticated %}
+      <div id="sk-drawer-backdrop" class="sk-drawer-backdrop" aria-hidden="true"></div>
+
+      <div class="sk-shell">
+        <aside id="sk-sidebar" class="sk-sidebar" aria-label="Primary navigation">
+          <div class="sk-sidebar-head">
+            <a
+              href="{{ url_for('main.dashboard') }}"
+              style="display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;min-width:0;"
+            >
+              <span class="sk-brand-mark" aria-hidden="true">S</span>
+              <span style="min-width:0;">
+                <span class="font-display" style="display:block;font-size:17px;line-height:1.15;">
+                  SmartKhata
+                </span>
+                <span style="display:block;font-size:12px;opacity:0.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  {{ current_user.name }}
+                </span>
+              </span>
+            </a>
+            <button
+              type="button"
+              id="sk-drawer-close"
+              class="sk-drawer-close"
+              aria-label="{{ t('close_menu') }}"
+            >
+              ×
+            </button>
+          </div>
+
+          <nav class="sk-sidebar-nav" aria-label="Workspace links">
+            <a
+              href="{{ url_for('main.dashboard') }}"
+              class="sk-side-link {% if request.endpoint == 'main.dashboard' %}is-active{% endif %}"
+            >
+              <span>{{ t('dashboard') }}</span>
+            </a>
+            <a
+              href="{{ url_for('main.customers') }}"
+              class="sk-side-link {% if request.endpoint in ('main.customers', 'main.customer_detail', 'main.edit_customer') %}is-active{% endif %}"
+            >
+              <span>{{ t('customers') }}</span>
+            </a>
+            <a href="{{ url_for('main.export_entries') }}" class="sk-side-link">
+              <span>{{ t('export_csv') }}</span>
+            </a>
+          </nav>
+
+          <div class="sk-sidebar-foot">
+            <div class="sk-mobile-drawer-tools">
+              <select
+                class="sk-select"
+                style="min-height:44px;border-radius:var(--r-pill);background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.24);"
+                data-theme-select
+                aria-label="{{ t('color_palette') }}"
+              >
+                <option value="atelier-indigo" style="color:#0f1121;">{{ t('palette_cobalt') }}</option>
+                <option value="crextio-gold" style="color:#0f1121;">{{ t('palette_amber') }}</option>
+                <option value="piship-parchment" style="color:#0f1121;">{{ t('palette_parchment') }}</option>
+                <option value="obsidian-noir" style="color:#0f1121;">{{ t('palette_mono') }}</option>
+              </select>
+            </div>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="sk-side-logout">
+                <span>{{ t('logout') }}</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </form>
+          </div>
+        </aside>
+
+        <div class="sk-main-col">
+          <header class="sk-topbar">
+            <div class="sk-topbar-left">
+              <button
+                type="button"
+                id="sk-drawer-open"
+                class="sk-menu-trigger"
+                aria-label="{{ t('open_menu') }}"
+                aria-controls="sk-sidebar"
+                aria-expanded="false"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="4" y1="7" x2="20" y2="7"></line>
+                  <line x1="4" y1="12" x2="20" y2="12"></line>
+                  <line x1="4" y1="17" x2="20" y2="17"></line>
+                </svg>
+              </button>
+
+              <div class="sk-breadcrumb">
+                <a
+                  href="{{ url_for('main.dashboard') }}"
+                  class="font-display"
+                  style="color:var(--ink);font-size:16px;text-decoration:none;white-space:nowrap;"
+                >
+                  SmartKhata
+                </a>
+                <span class="sk-breadcrumb-sep" aria-hidden="true">/</span>
+                <span class="sk-breadcrumb-shop">{{ current_user.name }}</span>
+              </div>
+
+              <button
+                type="button"
+                class="sk-btn sk-btn-outline sk-btn-sm sk-topbar-cmd"
+                data-open-command
+                aria-label="{{ t('command_palette') }}"
+              >
+                <span>{{ t('command_palette') }}</span>
+                <kbd class="font-mono-label" style="font-size:10px;opacity:0.75;">Ctrl+K</kbd>
+              </button>
+            </div>
+
+            <div class="sk-topbar-right">
+              <div class="sk-pill-group" role="group" aria-label="{{ t('surface_theme') }}">
+                <button
+                  type="button"
+                  class="sk-pill-btn is-active"
+                  data-theme-mode="light"
+                  aria-pressed="true"
+                >
+                  {{ t('theme_light') }}
+                </button>
+                <button
+                  type="button"
+                  class="sk-pill-btn"
+                  data-theme-mode="dark"
+                  aria-pressed="false"
+                >
+                  {{ t('theme_dark') }}
+                </button>
+              </div>
+
+              <select
+                class="sk-select sk-select-compact sk-hide-xs"
+                data-theme-select
+                aria-label="{{ t('color_palette') }}"
+              >
+                <option value="atelier-indigo">{{ t('palette_cobalt') }}</option>
+                <option value="crextio-gold">{{ t('palette_amber') }}</option>
+                <option value="piship-parchment">{{ t('palette_parchment') }}</option>
+                <option value="obsidian-noir">{{ t('palette_mono') }}</option>
+              </select>
+
+              <form
+                method="post"
+                action="{{ url_for('main.set_ui_language') }}"
+                data-lang-toggle-form
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="lang" value="{{ 'ta' if ui_lang == 'en' else 'en' }}">
+                <button type="submit" class="sk-btn sk-btn-outline sk-btn-sm">
+                  {{ 'தமிழ்' if ui_lang == 'en' else 'EN' }}
+                </button>
+              </form>
+
+              <button
+                type="button"
+                class="sk-btn sk-btn-outline sk-btn-sm sk-hide-xs"
+                data-open-shortcuts
+                aria-label="{{ t('shortcuts_title') }}"
+              >
+                ?
+              </button>
+            </div>
+          </header>
+
+          <main id="main-content" class="sk-grid">
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                {% for message in messages %}
+                  <div class="bento-card" style="padding:14px 18px;border-color:var(--warn);" role="alert" data-flash-msg>
+                    <span class="font-mono-label" style="color:var(--warn);margin-right:8px;">{{ t('note_badge') }}</span>
+                    <span data-flash-text>{{ message }}</span>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+          </main>
+        </div>
+      </div>
+    {% else %}
+      <div class="sk-auth-col">
+        <header class="sk-topbar">
+          <a
+            href="{{ url_for('auth.login') }}"
+            style="display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;white-space:nowrap;"
+          >
+            <span
+              class="sk-brand-mark"
+              style="background:var(--accent);color:var(--accent-ink);"
+              aria-hidden="true"
+            >
+              S
+            </span>
+            <span class="font-display" style="font-size:18px;">SmartKhata</span>
+          </a>
+
+          <div class="sk-topbar-right">
+            <div class="sk-pill-group" role="group" aria-label="{{ t('surface_theme') }}">
+              <button
+                type="button"
+                class="sk-pill-btn is-active"
+                data-theme-mode="light"
+                aria-pressed="true"
+              >
+                {{ t('theme_light') }}
+              </button>
+              <button
+                type="button"
+                class="sk-pill-btn"
+                data-theme-mode="dark"
+                aria-pressed="false"
+              >
+                {{ t('theme_dark') }}
+              </button>
+            </div>
+            <select
+              class="sk-select sk-select-compact sk-hide-xs"
+              data-theme-select
+              aria-label="{{ t('color_palette') }}"
+            >
+              <option value="atelier-indigo">{{ t('palette_cobalt') }}</option>
+              <option value="crextio-gold">{{ t('palette_amber') }}</option>
+              <option value="piship-parchment">{{ t('palette_parchment') }}</option>
+              <option value="obsidian-noir">{{ t('palette_mono') }}</option>
+            </select>
+          </div>
+        </header>
+
+        <main id="main-content" class="sk-grid">
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              {% for message in messages %}
+                <div class="bento-card" style="padding:14px 18px;border-color:var(--warn);" role="alert" data-flash-msg>
+                  <span class="font-mono-label" style="color:var(--warn);margin-right:8px;">{{ t('note_badge') }}</span>
+                  <span data-flash-text>{{ message }}</span>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          {% block auth_content %}{% endblock %}
+        </main>
+      </div>
+    {% endif %}
+
+    <!-- Command Palette Modal (Ctrl/Cmd + K) -->
+    <div
+      id="sk-command-modal"
+      class="sk-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ t('command_palette') }}"
+    >
+      <div class="sk-modal-card">
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule);">
+          <input
+            type="text"
+            class="sk-input"
+            style="border:0;background:transparent;padding:4px 0;box-shadow:none;"
+            placeholder="{{ t('command_placeholder') }}"
+            data-cmd-input
+          >
+          <button type="button" class="sk-btn sk-btn-outline sk-btn-sm" data-modal-close>Esc</button>
+        </div>
+        <div style="max-height:52vh;overflow-y:auto;">
+          {% if current_user.is_authenticated %}
+            <button type="button" class="sk-cmd-item" data-cmd-item data-href="{{ url_for('main.dashboard') }}">
+              <span>{{ t('dashboard') }}</span>
+              <span class="font-mono-label" style="color:var(--mute);">GO</span>
+            </button>
+            <button type="button" class="sk-cmd-item" data-cmd-item data-href="{{ url_for('main.customers') }}">
+              <span>{{ t('customers') }}</span>
+              <span class="font-mono-label" style="color:var(--mute);">GO</span>
+            </button>
+            <button type="button" class="sk-cmd-item" data-cmd-item data-href="{{ url_for('main.export_entries') }}">
+              <span>{{ t('export_csv') }}</span>
+              <span class="font-mono-label" style="color:var(--mute);">CSV</span>
+            </button>
+            <button type="button" class="sk-cmd-item" data-cmd-item data-cmd-action="toggle-lang">
+              <span>{{ 'தமிழ் / EN' }}</span>
+              <span class="font-mono-label" style="color:var(--mute);">LANG</span>
+            </button>
+          {% else %}
+            <button type="button" class="sk-cmd-item" data-cmd-item data-href="{{ url_for('auth.login') }}">
+              <span>{{ t('sign_in') }}</span>
+              <span class="font-mono-label" style="color:var(--mute);">AUTH</span>
+            </button>
+            <button type="button" class="sk-cmd-item" data-cmd-item data-href="{{ url_for('auth.register') }}">
+              <span>{{ t('create_account') }}</span>
+              <span class="font-mono-label" style="color:var(--mute);">AUTH</span>
+            </button>
+          {% endif %}
+          <button type="button" class="sk-cmd-item" data-cmd-item data-cmd-action="toggle-theme">
+            <span>{{ t('theme_light') }} / {{ t('theme_dark') }}</span>
+            <span class="font-mono-label" style="color:var(--mute);">THEME</span>
+          </button>
+          <button type="button" class="sk-cmd-item" data-cmd-item data-cmd-action="open-shortcuts">
+            <span>{{ t('shortcuts_title') }}</span>
+            <span class="font-mono-label" style="color:var(--mute);">?</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal (?) -->
+    <div
+      id="sk-shortcuts-modal"
+      class="sk-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ t('shortcuts_title') }}"
+    >
+      <div class="sk-modal-card bento-pad">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:14px;">
+          <h3 class="font-display" style="font-size:var(--step-2);">{{ t('shortcuts_title') }}</h3>
+          <button type="button" class="sk-btn sk-btn-outline sk-btn-sm" data-modal-close>Esc</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span>{{ t('command_palette') }}</span>
+            <kbd class="font-mono-label" style="padding:4px 8px;background:var(--paper-2);border:1px solid var(--rule);border-radius:8px;">
+              Ctrl / Cmd + K
+            </kbd>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span>{{ t('shortcuts_title') }}</span>
+            <kbd class="font-mono-label" style="padding:4px 8px;background:var(--paper-2);border:1px solid var(--rule);border-radius:8px;">
+              ?
+            </kbd>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <span>{{ t('close_dialog') }}</span>
+            <kbd class="font-mono-label" style="padding:4px 8px;background:var(--paper-2);border:1px solid var(--rule);border-radius:8px;">
+              Esc
+            </kbd>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Action Modal (Soft Delete) -->
+    <div
+      id="sk-confirm-modal"
+      class="sk-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ t('confirm_delete_title') }}"
+    >
+      <div class="sk-modal-card bento-pad" style="max-width:440px;">
+        <h3 class="font-display" style="font-size:var(--step-2);margin-bottom:8px;">
+          {{ t('confirm_delete_title') }}
+        </h3>
+        <p style="font-size:14px;color:var(--ink-soft);margin:0 0 20px;" data-confirm-body>
+          {{ t('confirm_delete_body') }}
+        </p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="sk-btn sk-btn-outline" data-modal-close>
+            {{ t('cancel') }}
+          </button>
+          <button type="button" class="sk-btn sk-btn-danger" style="background:var(--hot);color:#fff;border-color:var(--hot);" data-confirm-accept>
+            {{ t('confirm') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/atelier.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('create_account') }} - SmartKhata{% endblock %}
+
+{% block auth_content %}
+  <div class="bento-card sk-grid sk-grid-auth sk-auth-shell">
+    <!-- Form Panel (First on Phones via order:1, Right on Desktop via order:2) -->
+    <div class="sk-auth-form-pane">
+      <div>
+        <div class="font-mono-label" style="color:var(--accent-display);margin-bottom:8px;">
+          SmartKhata
+        </div>
+        <h1 class="font-display" style="font-size:var(--step-3);margin-bottom:8px;">
+          {{ t('register_your_shop') }}
+        </h1>
+        <p style="font-size:14px;color:var(--ink-soft);margin:0 0 22px;">
+          {{ t('register_subtitle') }}
+        </p>
+
+        <form method="post" action="{{ url_for('auth.register') }}" style="display:flex;flex-direction:column;gap:14px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div>
+            <label for="shop_name" class="sk-label">{{ t('shop_name') }}</label>
+            <input type="text" class="sk-input" id="shop_name" name="shop_name" required>
+          </div>
+          <div>
+            <label for="owner_name" class="sk-label">{{ t('owner_name') }}</label>
+            <input type="text" class="sk-input" id="owner_name" name="owner_name" required>
+          </div>
+          <div>
+            <label for="phone" class="sk-label">{{ t('mobile_number') }}</label>
+            <input
+              type="tel"
+              inputmode="numeric"
+              class="sk-input"
+              id="phone"
+              name="phone"
+              placeholder="9876543210"
+              required
+            >
+          </div>
+          <div>
+            <label for="password" class="sk-label">{{ t('password_min_8') }}</label>
+            <input
+              type="password"
+              class="sk-input"
+              id="password"
+              name="password"
+              minlength="8"
+              required
+            >
+          </div>
+          <div style="padding-top:4px;">
+            <button
+              type="submit"
+              class="sk-btn sk-btn-primary"
+              style="width:100%;"
+            >
+              <span>{{ t('create_shop_account') }}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div style="padding-top:16px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mute);">
+        <span>{{ t('auth_tagline') }}</span>
+        <a href="{{ url_for('auth.login') }}" style="font-weight:700;">
+          {{ t('already_registered') }} →
+        </a>
+      </div>
+    </div>
+
+    <!-- Calm Accent Showcase Panel (Second on Phones, Left on Desktop) -->
+    <div class="sk-auth-visual">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+          <span style="width:24px;height:2px;background:rgba(255,255,255,0.75);"></span>
+          <span class="font-mono-label" style="color:rgba(255,255,255,0.9);">SmartKhata</span>
+        </div>
+        <h2 class="font-display" style="font-size:var(--step-3);line-height:1.08;margin-bottom:14px;">
+          {{ t('auth_tagline') }}
+        </h2>
+        <p style="font-size:14px;opacity:0.92;margin:0;line-height:1.6;">
+          {{ t('auth_register_desc') }}
+        </p>
+      </div>
+
+      <div class="sk-auth-card-mini">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+          <span style="font-size:13px;font-weight:700;">{{ t('printable_statement') }} &amp; {{ t('export_csv') }}</span>
+          <span class="font-mono-label" style="color:var(--accent-display);">EN / தமிழ்</span>
+        </div>
+        <p style="margin:0;font-size:12px;color:var(--mute);">
+          {{ t('auth_login_desc') }}
+        </p>
+      </div>
+    </div>
+  </div>
+{% endblock %}

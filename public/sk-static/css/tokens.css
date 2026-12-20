@@ -1,0 +1,332 @@
+/* ==========================================================================
+   SmartKhata Design System Tokens (Atelier Studio System)
+   Self-hosted variable fonts · Light & Dark · 4 Live Switchable Palettes
+   ========================================================================== */
+
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Manrope Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/manrope-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fraunces Variable";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/fraunces-latin-full-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/noto-sans-tamil-tamil-wght-normal.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+1CD0, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC, U+A830-A839;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/noto-sans-tamil-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Light Mode Default — Indigo / Cobalt Studio Canvas */
+  --paper: #f4f5fa;
+  --paper-2: #e9ecf5;
+  --paper-3: #dce1ef;
+  --surface: #ffffff;
+  --surface-soft: #f9fafe;
+
+  /* Ink & Architectural Hairline Borders */
+  --ink: #0f1121;
+  --ink-soft: #3d415c;
+  --mute: #5d627e;
+  --rule: rgba(15, 17, 33, 0.085);
+  --rule-strong: rgba(15, 17, 33, 0.22);
+  --grid-line: rgba(67, 56, 236, 0.038);
+
+  /* Electric Cobalt Accent & Semantic States */
+  --accent: #4338ec;
+  --accent-ink: #ffffff;
+  --accent-display: #3a2fe0;
+  --accent-soft: #edecff;
+  --hot: #d64236;
+  --ok: #1d7a54;
+  --ok-solid: #1b734e;
+  --warn: #b56c10;
+
+  /* Subtle Architectural Surface Tints */
+  --tint-lavender: #f3f2ff;
+  --tint-blush: #fdf2f6;
+  --tint-mint: #eef9f3;
+  --tint-butter: #fdf8e8;
+
+  /* Ambient Radial Glow */
+  --bg-glow-1: rgba(67, 56, 236, 0.11);
+  --bg-glow-2: rgba(56, 189, 248, 0.08);
+
+  /* Soft Wide Studio Elevation */
+  --shadow-bento: 0 14px 36px -14px rgba(15, 17, 33, 0.09), 0 2px 6px -1px rgba(15, 17, 33, 0.035);
+  --shadow-float: 0 24px 54px -18px rgba(34, 29, 120, 0.22);
+
+  /* Dark Surface Constants */
+  --monolith-bg: #0b0d18;
+  --monolith-surface: #141729;
+  --monolith-ink: #f5f6fc;
+  --monolith-ink-soft: #c4c7df;
+  --monolith-mute: #9296b8;
+  --monolith-rule: rgba(245, 246, 252, 0.14);
+  --monolith-accent: #8f96ff;
+
+  /* Self-Hosted Variable Fonts + Self-Hosted Noto Sans Tamil */
+  --font-display: "Bricolage Grotesque Variable", "Noto Sans Tamil Variable", "Manrope Variable", system-ui, sans-serif;
+  --font-editorial: "Fraunces Variable", "Noto Sans Tamil Variable", Georgia, serif;
+  --font-sans: "Manrope Variable", "Noto Sans Tamil Variable", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Noto Sans Tamil Variable", ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Type Scale */
+  --step--1: clamp(0.78rem, 0.75rem + 0.14vw, 0.86rem);
+  --step-0: clamp(0.95rem, 0.92rem + 0.18vw, 1.03rem);
+  --step-1: clamp(1.12rem, 1.04rem + 0.35vw, 1.28rem);
+  --step-2: clamp(1.36rem, 1.18rem + 0.75vw, 1.72rem);
+  --step-3: clamp(1.75rem, 1.38rem + 1.3vw, 2.35rem);
+  --step-4: clamp(2.2rem, 1.65rem + 2.2vw, 3.2rem);
+
+  /* Geometry & Motion Curves */
+  --gut: clamp(1rem, 0.6rem + 1.8vw, 2rem);
+  --maxw: 1380px;
+  --r: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+  --r-sidebar: 28px;
+  --r-pill: 999px;
+  --gap-bento: 24px;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Dark Mode — Indigo Default */
+:root.dark,
+:root[data-theme="dark"] {
+  --paper: #080a12;
+  --paper-2: #101321;
+  --paper-3: #181c2e;
+  --surface: #111423;
+  --surface-soft: #171b2e;
+
+  --ink: #f4f5fc;
+  --ink-soft: #bfc3da;
+  --mute: #8f94b4;
+  --rule: rgba(244, 245, 252, 0.11);
+  --rule-strong: rgba(244, 245, 252, 0.24);
+  --grid-line: rgba(143, 150, 255, 0.045);
+
+  --accent: #5248f0;
+  --accent-ink: #ffffff;
+  --accent-display: #959bff;
+  --accent-soft: rgba(82, 72, 240, 0.22);
+  --hot: #ff7f73;
+  --ok: #6cd4a1;
+  --ok-solid: #1b7851;
+  --warn: #f4bd61;
+
+  --tint-lavender: #1a1d36;
+  --tint-blush: #291c2d;
+  --tint-mint: #152825;
+  --tint-butter: #292318;
+
+  --bg-glow-1: rgba(82, 72, 240, 0.24);
+  --bg-glow-2: rgba(56, 189, 248, 0.12);
+
+  --shadow-bento: 0 18px 42px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-float: 0 26px 56px -16px rgba(0, 0, 0, 0.65);
+
+  --monolith-bg: #0c0e1a;
+  --monolith-surface: #15192c;
+  --monolith-ink: #f4f5fc;
+  --monolith-ink-soft: #bfc3da;
+  --monolith-mute: #8f94b4;
+  --monolith-rule: rgba(244, 245, 252, 0.14);
+  --monolith-accent: #959bff;
+}
+
+/* Preset 2: Warm Amber */
+:root[data-preset="crextio-gold"] {
+  --paper: #f6f2e7;
+  --paper-2: #ede6d4;
+  --paper-3: #e3d9c1;
+  --surface: #fffdf8;
+  --surface-soft: #fbf7ec;
+
+  --ink: #1a1a1d;
+  --ink-soft: #454440;
+  --mute: #6b685f;
+  --rule: rgba(26, 26, 29, 0.1);
+  --rule-strong: rgba(26, 26, 29, 0.24);
+  --grid-line: rgba(26, 26, 29, 0.04);
+
+  --accent: #222326;
+  --accent-ink: #ffffff;
+  --accent-display: #a36a00;
+  --accent-soft: #f9ebc0;
+
+  --tint-lavender: #fff8de;
+  --tint-blush: #fdf1e6;
+  --tint-mint: #eff6ef;
+  --tint-butter: #fcf2ca;
+
+  --bg-glow-1: rgba(244, 196, 78, 0.24);
+  --bg-glow-2: rgba(255, 224, 138, 0.18);
+
+  --monolith-bg: #18191c;
+  --monolith-surface: #232428;
+  --monolith-accent: #f3c44e;
+}
+:root[data-preset="crextio-gold"].dark,
+:root[data-preset="crextio-gold"][data-theme="dark"] {
+  --paper: #111114;
+  --paper-2: #19191d;
+  --paper-3: #232328;
+  --surface: #17171b;
+  --surface-soft: #1f1f24;
+  --ink: #f6f3eb;
+  --ink-soft: #c9c4b8;
+  --mute: #9c978b;
+  --rule: rgba(246, 243, 235, 0.11);
+  --rule-strong: rgba(246, 243, 235, 0.24);
+  --accent: #9a6500;
+  --accent-ink: #ffffff;
+  --accent-display: #f6ca59;
+  --accent-soft: rgba(246, 202, 89, 0.16);
+  --tint-lavender: #252117;
+  --tint-blush: #291e1b;
+  --tint-mint: #1b261f;
+  --tint-butter: #2b2415;
+  --bg-glow-1: rgba(243, 196, 78, 0.16);
+  --bg-glow-2: rgba(163, 106, 0, 0.12);
+  --monolith-bg: #141418;
+  --monolith-accent: #f6ca59;
+}
+
+/* Preset 3: Parchment */
+:root[data-preset="piship-parchment"] {
+  --paper: #eae5d9;
+  --paper-2: #dfd8c8;
+  --paper-3: #d2c9b6;
+  --surface: #f5f1e8;
+  --surface-soft: #efeae0;
+  --ink: #16181d;
+  --ink-soft: #3c3f47;
+  --mute: #615f57;
+  --rule: rgba(22, 24, 29, 0.13);
+  --rule-strong: #16181d;
+  --grid-line: rgba(30, 61, 107, 0.04);
+  --accent: #1e3d6b;
+  --accent-ink: #ffffff;
+  --accent-display: #1e3d6b;
+  --accent-soft: #dce5f2;
+  --tint-lavender: #ebe6da;
+  --tint-blush: #f2e8df;
+  --tint-mint: #e3ebe6;
+  --tint-butter: #f2ecd9;
+  --bg-glow-1: rgba(30, 61, 107, 0.08);
+  --bg-glow-2: rgba(173, 152, 114, 0.14);
+  --monolith-bg: #141922;
+  --monolith-surface: #1e2534;
+  --monolith-accent: #8cb4f5;
+}
+:root[data-preset="piship-parchment"].dark,
+:root[data-preset="piship-parchment"][data-theme="dark"] {
+  --paper: #101319;
+  --paper-2: #171b24;
+  --paper-3: #202531;
+  --surface: #161a23;
+  --surface-soft: #1d222e;
+  --ink: #f1ede4;
+  --ink-soft: #c4bfb4;
+  --mute: #959187;
+  --rule: rgba(241, 237, 228, 0.12);
+  --rule-strong: rgba(241, 237, 228, 0.25);
+  --accent: #2c5aa0;
+  --accent-ink: #ffffff;
+  --accent-display: #8eb5f5;
+  --accent-soft: rgba(44, 90, 160, 0.22);
+  --tint-lavender: #1d222e;
+  --tint-blush: #262022;
+  --tint-mint: #1a2422;
+  --tint-butter: #25221a;
+  --bg-glow-1: rgba(44, 90, 160, 0.16);
+  --bg-glow-2: rgba(142, 181, 245, 0.08);
+  --monolith-bg: #12161f;
+  --monolith-accent: #8eb5f5;
+}
+
+/* Preset 4: Noir (Monochrome) */
+:root[data-preset="obsidian-noir"] {
+  --paper: #f1f2f5;
+  --paper-2: #e5e7ec;
+  --paper-3: #d6d9e2;
+  --surface: #ffffff;
+  --surface-soft: #f7f8fb;
+  --ink: #121318;
+  --ink-soft: #3c3f4a;
+  --mute: #606473;
+  --rule: rgba(18, 19, 24, 0.09);
+  --rule-strong: rgba(18, 19, 24, 0.22);
+  --grid-line: rgba(18, 19, 24, 0.035);
+  --accent: #181920;
+  --accent-ink: #ffffff;
+  --accent-display: #181920;
+  --accent-soft: #e6e7ed;
+  --bg-glow-1: rgba(24, 25, 32, 0.06);
+  --bg-glow-2: rgba(100, 116, 139, 0.08);
+  --monolith-bg: #111218;
+  --monolith-surface: #191b24;
+  --monolith-accent: #d4d7e6;
+}
+:root[data-preset="obsidian-noir"].dark,
+:root[data-preset="obsidian-noir"][data-theme="dark"] {
+  --paper: #090a0e;
+  --paper-2: #11131a;
+  --paper-3: #191c26;
+  --surface: #12141d;
+  --surface-soft: #181b26;
+  --ink: #f4f4f7;
+  --ink-soft: #c0c2ce;
+  --mute: #9194a6;
+  --rule: rgba(244, 244, 247, 0.11);
+  --rule-strong: rgba(244, 244, 247, 0.24);
+  --accent: #44475a;
+  --accent-ink: #ffffff;
+  --accent-display: #d4d7e6;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --tint-lavender: #1a1c26;
+  --tint-blush: #221b22;
+  --tint-mint: #172120;
+  --tint-butter: #211f1a;
+  --bg-glow-1: rgba(212, 215, 230, 0.08);
+  --bg-glow-2: rgba(68, 71, 90, 0.12);
+}

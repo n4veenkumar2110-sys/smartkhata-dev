@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="{{ ui_lang }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t('account_statement') }} - {{ customer.name }} - SmartKhata</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: #000000;
+        font-family: var(--font-sans);
+        font-size: 14px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      html[lang="ta"] body {
+        line-height: 1.7;
+      }
+      .stmt-wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+      }
+      .stmt-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      .stmt-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        border: 1px solid #000000;
+        background: #ffffff;
+        color: #000000;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .stmt-btn-primary {
+        background: #000000;
+        color: #ffffff;
+      }
+      .stmt-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 18px;
+        margin-bottom: 22px;
+        border-bottom: 1.5px solid #000000;
+      }
+      .stmt-title {
+        margin: 0 0 4px;
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      html[lang="ta"] .stmt-title {
+        letter-spacing: 0;
+      }
+      .stmt-meta {
+        font-size: 13px;
+        text-align: right;
+      }
+      .stmt-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .stmt-box {
+        border: 1px solid #111111;
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      .stmt-box-label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #333333;
+        margin-bottom: 4px;
+      }
+      html[lang="ta"] .stmt-box-label {
+        font-family: var(--font-sans);
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .stmt-box-val {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .stmt-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th, td {
+        border: 1px solid #222222;
+        padding: 9px 11px;
+        text-align: left;
+      }
+      th {
+        background: #f3f3f3;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      html[lang="ta"] th {
+        font-family: var(--font-sans);
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .nowrap {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 640px) {
+        .stmt-meta {
+          text-align: left;
+        }
+        .stmt-summary {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media print {
+        @page {
+          margin: 14mm;
+        }
+        .no-print {
+          display: none !important;
+        }
+        body {
+          background: #ffffff !important;
+          color: #000000 !important;
+        }
+        .stmt-wrap {
+          max-width: 100%;
+          padding: 0;
+        }
+        .stmt-table-wrap {
+          overflow: visible;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stmt-wrap">
+      <div class="stmt-bar no-print">
+        <a
+          href="{{ url_for('main.customer_detail', customer_id=customer.id) }}"
+          class="stmt-btn"
+        >
+          ← {{ t('back_to_customer') }}
+        </a>
+        <button type="button" class="stmt-btn stmt-btn-primary" onclick="window.print()">
+          {{ t('print_save_pdf') }}
+        </button>
+      </div>
+
+      <div class="stmt-head">
+        <div>
+          <h1 class="stmt-title">{{ current_user.name }}</h1>
+          <div style="font-size:13px;color:#222222;">{{ t('account_statement') }}</div>
+        </div>
+        <div class="stmt-meta">
+          <div><strong>{{ t('customer_name') }}:</strong> {{ customer.name }}</div>
+          <div><strong>{{ t('phone_label') }}:</strong> {{ customer.phone or "-" }}</div>
+          <div style="color:#333333;">{{ t('generated_on') }}: <span class="nowrap">{{ generated_on }}</span></div>
+        </div>
+      </div>
+
+      <div class="stmt-summary">
+        <div class="stmt-box">
+          <div class="stmt-box-label">{{ t('total_credits') }}</div>
+          <div class="stmt-box-val">Rs. {{ total_credits }}</div>
+        </div>
+        <div class="stmt-box">
+          <div class="stmt-box-label">{{ t('total_payments') }}</div>
+          <div class="stmt-box-val">Rs. {{ total_payments }}</div>
+        </div>
+        <div class="stmt-box">
+          <div class="stmt-box-label">{{ t('net_balance') }}</div>
+          <div class="stmt-box-val">Rs. {{ balance }}</div>
+        </div>
+      </div>
+
+      {% if rows %}
+        <div class="stmt-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t('date_label') }}</th>
+                <th>{{ t('entry_type') }}</th>
+                <th>{{ t('amount_rs') }}</th>
+                <th>{{ t('mode_optional') }}</th>
+                <th>{{ t('note_optional') }}</th>
+                <th class="num">{{ t('running_balance') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td class="nowrap">{{ row.entry.entry_date }}</td>
+                  <td>{{ t(row.entry.entry_type) }}</td>
+                  <td class="nowrap">Rs. {{ row.entry.amount }}</td>
+                  <td>{{ row.entry.mode or "-" }}</td>
+                  <td>{{ row.entry.note or "-" }}</td>
+                  <td class="num">Rs. {{ row.running_balance }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:#333333;">{{ t('no_entries_yet') }}</p>
+      {% endif %}
+    </div>
+  </body>
+</html>

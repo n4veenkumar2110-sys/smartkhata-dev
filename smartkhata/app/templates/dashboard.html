@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('dashboard') }} - SmartKhata{% endblock %}
+
+{% block content %}
+  <!-- Greeting & Quick Actions Bento Card -->
+  <section class="bento-card bento-pad">
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;">
+        <div>
+          <div class="font-mono-label" style="color:var(--accent-display);margin-bottom:6px;">
+            {{ t('dashboard') }} · {{ current_user.owner_name }}
+          </div>
+          <h1 class="font-display" style="font-size:var(--step-3);">
+            {{ current_user.name }}
+          </h1>
+        </div>
+        <a href="{{ url_for('main.export_entries') }}" class="sk-btn sk-btn-outline sk-btn-sm">
+          <span>{{ t('export_csv') }}</span>
+        </a>
+      </div>
+
+      <div class="sk-actions-grid" aria-label="{{ t('quick_actions') }}">
+        <a href="{{ url_for('main.customers') }}#add-customer-form" class="sk-btn sk-btn-primary">
+          {{ t('add_customer') }}
+        </a>
+        <a href="{{ url_for('main.customers') }}#customer-directory" class="sk-btn sk-btn-outline">
+          {{ t('record_credit') }}
+        </a>
+        <a href="{{ url_for('main.customers') }}#customer-directory" class="sk-btn sk-btn-outline">
+          {{ t('record_payment') }}
+        </a>
+        <a href="{{ url_for('main.customers') }}#customer-directory" class="sk-btn sk-btn-outline">
+          {{ t('send_reminder') }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Large KPI Cards -->
+  <section class="sk-grid sk-grid-3">
+    <div class="bento-card bento-pad bento-interactive">
+      <div class="font-mono-label" style="color:var(--mute);margin-bottom:10px;">
+        {{ t('total_outstanding') }}
+      </div>
+      <div class="fs-4 fw-bold font-display tabular-nums">Rs. {{ total }}</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--mute);">
+        {{ t('net_balance') }}
+      </div>
+    </div>
+
+    <div class="bento-card bento-pad bento-interactive" style="background:var(--tint-lavender);">
+      <div class="font-mono-label" style="color:var(--mute);margin-bottom:10px;">
+        {{ t('customers_with_dues') }}
+      </div>
+      <div class="fs-4 fw-bold">{{ customers_with_dues }}</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--ink-soft);">
+        {{ t('active_credit_accounts') }}
+      </div>
+    </div>
+
+    <div class="bento-card bento-pad bento-interactive" style="background:var(--tint-blush);">
+      <div class="font-mono-label" style="color:var(--mute);margin-bottom:10px;">
+        {{ t('overdue_customers') }}
+      </div>
+      <div class="fs-4 fw-bold text-danger">{{ overdue_count }}</div>
+      <div style="margin-top:8px;font-size:13px;font-weight:600;color:var(--hot);">
+        {{ t('needs_follow_up') if overdue_count > 0 else t('all_clear') }}
+      </div>
+    </div>
+  </section>
+
+  <!-- Top 5 Debtors + Monthly Credit vs Recovered Chart -->
+  <section class="sk-grid sk-grid-split">
+    <div class="bento-card bento-pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+        <h2 class="font-display" style="font-size:var(--step-2);">{{ t('top_debtors') }}</h2>
+        <span class="font-mono-label" style="color:var(--mute);">{{ t('top_5_label') }}</span>
+      </div>
+      {% if top %}
+        <div class="sk-table-wrap">
+          <table class="sk-table">
+            <thead>
+              <tr>
+                <th>{{ t('customer_name') }}</th>
+                <th style="text-align:right;">{{ t('balance_label') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in top %}
+                <tr>
+                  <td>
+                    <a
+                      href="{{ url_for('main.customer_detail', customer_id=item.customer.id) }}"
+                      style="display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);"
+                    >
+                      <span class="sk-avatar" aria-hidden="true">{{ item.customer.name[:1]|upper }}</span>
+                      <span>{{ item.customer.name }}</span>
+                    </a>
+                  </td>
+                  <td style="text-align:right;font-weight:700;" class="tabular-nums sk-nowrap">
+                    Rs. {{ item.balance }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="sk-empty">{{ t('no_top_debtors') }}</div>
+      {% endif %}
+    </div>
+
+    <div class="bento-card bento-pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+        <h2 class="font-display" style="font-size:var(--step-2);">{{ t('monthly_chart') }}</h2>
+        <span class="font-mono-label" style="color:var(--mute);">{{ t('last_6_months') }}</span>
+      </div>
+      {% if summary %}
+        <div style="position:relative;width:100%;min-height:220px;">
+          <canvas id="monthly" height="145"></canvas>
+          <div id="monthly-fallback" style="display:none;"></div>
+        </div>
+      {% else %}
+        <div class="sk-empty">{{ t('no_chart_data') }}</div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if summary %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+      (function () {
+        var summary = {{ summary|tojson }};
+        var labels = Object.keys(summary);
+        var credits = labels.map(function (m) { return summary[m].credit; });
+        var payments = labels.map(function (m) { return summary[m].payment; });
+        var canvas = document.getElementById("monthly");
+        var fallback = document.getElementById("monthly-fallback");
+        if (!canvas) return;
+
+        function renderFallbackBars() {
+          if (!fallback) return;
+          canvas.style.display = "none";
+          fallback.style.display = "block";
+          var maxVal = Math.max.apply(null, credits.concat(payments).concat([1]));
+          var creditLabel = {{ t('credit_given')|tojson }};
+          var recoveredLabel = {{ t('recovered')|tojson }};
+
+          fallback.innerHTML = "";
+          var legend = document.createElement("div");
+          legend.style.cssText = "display:flex;justify-content:flex-end;gap:16px;font-size:12px;font-weight:600;margin-bottom:12px;";
+          [
+            { text: creditLabel, color: "var(--accent)" },
+            { text: recoveredLabel, color: "var(--ok)" }
+          ].forEach(function (item) {
+            var wrap = document.createElement("span");
+            wrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;";
+            var dot = document.createElement("span");
+            dot.style.cssText = "width:10px;height:10px;border-radius:999px;background:" + item.color + ";";
+            wrap.append(dot, document.createTextNode(item.text));
+            legend.appendChild(wrap);
+          });
+
+          var bars = document.createElement("div");
+          bars.style.cssText = "height:185px;display:grid;grid-template-columns:repeat(" + Math.max(1, labels.length) + ",minmax(0,1fr));gap:10px;align-items:end;padding-top:10px;border-bottom:1px solid var(--rule);";
+          var axis = document.createElement("div");
+          axis.style.cssText = "display:grid;grid-template-columns:repeat(" + Math.max(1, labels.length) + ",minmax(0,1fr));gap:10px;padding-top:8px;";
+
+          labels.forEach(function (lbl, idx) {
+            var col = document.createElement("div");
+            col.style.cssText = "display:flex;align-items:flex-end;justify-content:center;gap:4px;height:100%;";
+
+            var b1 = document.createElement("div");
+            b1.title = lbl + " " + creditLabel + ": Rs. " + credits[idx];
+            b1.style.cssText = "width:38%;max-width:22px;border-radius:8px 8px 0 0;background:var(--accent);height:" + Math.max(10, Math.round((credits[idx] / maxVal) * 100)) + "%;";
+
+            var b2 = document.createElement("div");
+            b2.title = lbl + " " + recoveredLabel + ": Rs. " + payments[idx];
+            b2.style.cssText = "width:38%;max-width:22px;border-radius:8px 8px 0 0;background:var(--ok);height:" + Math.max(10, Math.round((payments[idx] / maxVal) * 100)) + "%;";
+
+            col.append(b1, b2);
+            bars.appendChild(col);
+
+            var tick = document.createElement("div");
+            tick.className = "font-mono-label";
+            tick.style.cssText = "text-align:center;color:var(--mute);";
+            tick.textContent = lbl;
+            axis.appendChild(tick);
+          });
+
+          fallback.append(legend, bars, axis);
+        }
+
+        if (typeof Chart === "undefined") {
+          renderFallbackBars();
+          return;
+        }
+
+        var chart = null;
+        function renderThemedChart() {
+          var styles = getComputedStyle(document.documentElement);
+          var accent = styles.getPropertyValue("--accent").trim() || "#4338ec";
+          var ok = styles.getPropertyValue("--ok").trim() || "#1d7a54";
+          var textColor = styles.getPropertyValue("--ink-soft").trim() || "#3d415c";
+          var gridColor = styles.getPropertyValue("--rule").trim() || "rgba(15, 17, 33, 0.085)";
+
+          if (chart) chart.destroy();
+          chart = new Chart(canvas, {
+            type: "bar",
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: {{ t('credit_given')|tojson }},
+                  data: credits,
+                  backgroundColor: accent,
+                  borderRadius: 8,
+                  maxBarThickness: 28,
+                },
+                {
+                  label: {{ t('recovered')|tojson }},
+                  data: payments,
+                  backgroundColor: ok,
+                  borderRadius: 8,
+                  maxBarThickness: 28,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: true,
+              plugins: {
+                legend: {
+                  position: "top",
+                  align: "end",
+                  labels: { color: textColor, boxWidth: 12, usePointStyle: true },
+                },
+              },
+              scales: {
+                x: {
+                  ticks: { color: textColor },
+                  grid: { display: false },
+                },
+                y: {
+                  beginAtZero: true,
+                  ticks: { color: textColor },
+                  grid: { color: gridColor },
+                },
+              },
+            },
+          });
+        }
+
+        renderThemedChart();
+        window.addEventListener("sk:themechange", renderThemedChart);
+      })();
+    </script>
+  {% endif %}
+{% endblock %}

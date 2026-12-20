@@ -1,0 +1,14 @@
+# Runtime dependencies (ML training/pandas live in requirements-dev.txt)
+Flask==3.1.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.3.0
+Flask-Limiter==4.1.1
+psycopg[binary]==3.3.10
+python-dotenv==1.2.4
+gunicorn==27.0.1
+tzdata==2026.6
+google-genai==3.9.0
+numpy==2.5.5
+scikit-learn==1.10.0
+joblib==1.6.0
